@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>MJ Hardware Research Lab 2.0</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#07111f;--panel:#0d1b2d;--panel2:#102238;--line:#20364e;
+  --text:#e9f3ff;--muted:#8da3bd;--cyan:#42d9ee;--blue:#739bff;--green:#53d6a7;
+  --amber:#f3bb70;--red:#ff817f;--purple:#b39aff;--shadow:0 18px 50px #0005
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% -15%,#163a55 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",Inter,Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:26px 17px 18px;background:rgba(6,15,27,.88);border-right:1px solid var(--line);backdrop-filter:blur(18px);display:flex;flex-direction:column;z-index:5}
+.brand{padding:3px 13px 27px}.brandmark{font-size:31px;line-height:1;font-weight:850;letter-spacing:-2px;color:var(--cyan)}.brandmark span{color:#f5f9ff}
+.brandname{margin-top:8px;font-size:10px;letter-spacing:2px;font-weight:800;color:#b7c9df}.tagline{margin-top:13px;font-size:10px;line-height:1.7;letter-spacing:1.2px;color:#6e849f}
+.nav-label{padding:9px 13px;color:#617995;font-size:10px;font-weight:800;letter-spacing:1.6px}
+nav{display:grid;gap:5px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 13px;border:1px solid transparent;border-radius:11px;background:transparent;color:#9db0c8;text-align:left;font-size:13px;font-weight:650;transition:.2s ease}
+nav button:hover{background:#11253a;color:#dff9ff}
+nav button.active{background:linear-gradient(105deg,#14364c,#11283e);border-color:#234c60;color:var(--cyan);box-shadow:inset 2px 0 var(--cyan)}
+.nav-icon{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;padding:16px 12px 0;border-top:1px solid var(--line);color:#7389a5;font-size:11px}
+.version{float:right;color:var(--cyan);font-weight:800}
+main{width:100%;max-width:1650px;margin:0 auto;padding:30px 36px 42px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:27px}
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:850;color:var(--cyan)}
+h1{margin:4px 0 0;font-size:28px;letter-spacing:-.8px;line-height:1.2}
+.subtitle{margin-top:6px;color:var(--muted);font-size:12px}
+.toolbar{display:flex;align-items:center;gap:10px}
+.connection{white-space:nowrap;padding:8px 12px;border:1px solid #285648;border-radius:30px;background:#102a29;color:var(--green);font-size:10px;font-weight:800;letter-spacing:.5px}
+.connection.error{border-color:#633d43;background:#321d27;color:var(--red)}
+.btn{border:1px solid #2b536a;border-radius:9px;padding:10px 15px;background:linear-gradient(120deg,#48dced,#77b8ff);color:#04131e;font-size:12px;font-weight:850;box-shadow:0 5px 18px #35cbe51b;transition:transform .2s,filter .2s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.secondary{background:#13283e;color:#d7e8fa;border-color:#2a405a;box-shadow:none}
+.page{display:none;animation:fade .25s ease}.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.card,.panel{min-width:0;border:1px solid rgba(48,73,101,.75);border-radius:16px;background:linear-gradient(145deg,rgba(17,36,58,.94),rgba(10,24,41,.96));box-shadow:var(--shadow)}
+.stat{position:relative;overflow:hidden;padding:18px 19px;min-height:132px}
+.stat:after{content:"";position:absolute;right:-33px;top:-44px;width:110px;height:110px;border-radius:50%;background:var(--accent);opacity:.09;filter:blur(8px)}
+.stat-head{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:1.1px;text-transform:uppercase}
+.stat-symbol{color:var(--accent);font-size:17px}
+.stat-value{margin-top:14px;font-size:26px;font-weight:800;letter-spacing:-.8px;overflow-wrap:anywhere}
+.stat-hint{margin-top:3px;color:var(--muted);font-size:11px}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr);gap:15px;margin-top:16px}
+.panel{padding:20px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.panel h2{margin:0;font-size:14px;font-weight:800;letter-spacing:.1px}
+.muted{color:var(--muted);font-size:11px}
+.performance{display:grid;grid-template-columns:145px minmax(0,1fr);gap:22px;align-items:center}
+.gauge{width:138px;height:138px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--cyan) var(--pct,0%),#263a52 0);position:relative}
+.gauge:before{content:"";position:absolute;inset:10px;border-radius:50%;background:#102138}
+.gauge-inner{z-index:1;text-align:center}.gauge-inner strong{display:block;font-size:27px;line-height:1.2}.gauge-inner span{font-size:9px;color:var(--muted);letter-spacing:1.2px;font-weight:800}
+.metric{margin:10px 0 6px;display:flex;justify-content:space-between;gap:12px;font-size:11px}.metric strong{color:#e8f5ff}
+.track{height:7px;border-radius:20px;background:#263b53;overflow:hidden}.fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .45s ease}
+.chart{width:100%;height:118px;display:block}.chart-legend{display:flex;gap:16px;color:var(--muted);font-size:10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--cyan)}.dot.ram{background:var(--purple)}
+.info-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #1c3048;font-size:11px}.info-row:last-child{border-bottom:0}.info-row span{color:var(--muted)}.info-row strong{text-align:right;overflow-wrap:anywhere;font-weight:700}
+.storage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.drive{padding:15px;border:1px solid #263c55;border-radius:12px;background:rgba(7,19,33,.65);min-width:0}
+.drive-head{display:flex;justify-content:space-between;gap:10px;font-weight:800}.drive-head span:first-child{overflow-wrap:anywhere}.drive p{margin:8px 0;color:var(--muted);font-size:11px}
+.table-wrap{width:100%;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:560px}
+th{text-align:left;padding:11px 10px;border-bottom:1px solid #2a3d55;color:#8299b5;font-size:9px;letter-spacing:1px;white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid #1d3047;color:#d9e7f7;max-width:340px;overflow-wrap:anywhere;vertical-align:top}
+.pill{display:inline-block;border-radius:30px;padding:4px 8px;background:#15372f;color:var(--green);font-size:9px;font-weight:800}
+.pill.neutral{background:#24334a;color:#b7c8df}.pill.warn{background:#3a2d1d;color:var(--amber)}
+.empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12px}
+.notice{padding:11px 13px;border:1px solid #57462c;border-radius:10px;background:#2b241a;color:#e7c38f;font-size:11px;margin-top:14px}
+.error-list{display:grid;gap:8px;margin-top:12px}.error-item{padding:10px 12px;border:1px solid #583b42;background:#2b1d28;border-radius:9px;color:#ffc1bd;font-size:11px;overflow-wrap:anywhere}
+.search{width:min(260px,100%);padding:9px 11px;border:1px solid #2a405b;border-radius:9px;background:#091729;color:var(--text);outline:none}.search:focus{border-color:var(--cyan)}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;right:22px;bottom:22px;max-width:min(420px,calc(100vw - 44px));padding:12px 16px;border:1px solid #315b70;border-radius:11px;background:#132e43;color:#eafaff;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);pointer-events:none;transition:.22s;z-index:20}
+.toast.visible{opacity:1;transform:none}
+.small-note{margin-top:13px;color:#7188a4;font-size:10px;line-height:1.6}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}.app{grid-template-columns:220px minmax(0,1fr)}main{padding:24px}}
+@media(max-width:720px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;padding:14px 12px}.brand{padding:0 8px 10px}.brandmark{font-size:25px}.tagline,.nav-label,.sidebar-bottom{display:none}nav{display:flex;overflow-x:auto;padding-bottom:2px}nav button{white-space:nowrap;width:auto;flex:0 0 auto;padding:10px 12px}.topbar{align-items:flex-start;flex-direction:column}.toolbar{width:100%;justify-content:space-between}main{padding:18px 14px 30px}.content-grid{margin-top:12px}.storage-grid{grid-template-columns:1fr}}
+@media(max-width:430px){.stats{grid-template-columns:1fr 1fr;gap:9px}.stat{padding:13px;min-height:116px}.stat-value{font-size:21px}.stat-hint{font-size:10px}.performance{grid-template-columns:1fr;justify-items:center}.metric-list{width:100%}.panel{padding:15px}h1{font-size:24px}.connection{font-size:9px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brandmark">MJ<span>.</span></div>
+    <div class="brandname">HARDWARE RESEARCH LAB</div>
+    <div class="tagline">UNDERSTAND HARDWARE.<br>BUILD SOLUTIONS.</div>
+  </div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav aria-label="Dashboard sections">
+    <button class="active" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+    <button data-page="processor"><span class="nav-icon">◉</span>Processor &amp; Memory</button>
+    <button data-page="storage"><span class="nav-icon">▤</span>Storage</button>
+    <button data-page="usb"><span class="nav-icon">⌁</span>USB Explorer</button>
+    <button data-page="gpu"><span class="nav-icon">▧</span>Graphics</button>
+    <button data-page="reports"><span class="nav-icon">⇩</span>Reports</button>
+  </nav>
+  <div class="sidebar-bottom">MJ HARDWARE RESEARCH LAB <span class="version">v2.0</span><br><span id="computerName">Waiting for system…</span></div>
+</aside>
+
+<main>
+<header class="topbar">
+  <div>
+    <div class="eyebrow">SYSTEM CONTROL CENTER / <span id="crumb">OVERVIEW</span></div>
+    <h1 id="heading">Hardware overview</h1>
+    <div class="subtitle" id="subtitle">Your system, clearly understood.</div>
+  </div>
+  <div class="toolbar">
+    <span class="connection" id="status" role="status">● CONNECTING</span>
+    <button class="btn" id="refresh">↻ &nbsp; Scan system</button>
+  </div>
+</header>
+
+<section class="page show" id="page-overview">
+  <div class="stats">
+    <article class="card stat" style="--accent:var(--cyan)"><div class="stat-head">Processor <span class="stat-symbol">◉</span></div><div class="stat-value" id="cpuCard">—</div><div class="stat-hint" id="cpuHint">Awaiting scan</div></article>
+    <article class="card stat" style="--accent:var(--purple)"><div class="stat-head">Memory <span class="stat-symbol">▥</span></div><div class="stat-value" id="ramCard">—</div><div class="stat-hint" id="ramHint">Awaiting scan</div></article>
+    <article class="card stat" style="--accent:var(--green)"><div class="stat-head">Storage volumes <span class="stat-symbol">▤</span></div><div class="stat-value" id="diskCard">—</div><div class="stat-hint">Fixed local volumes</div></article>
+    <article class="card stat" style="--accent:var(--amber)"><div class="stat-head">USB entries <span class="stat-symbol">⌁</span></div><div class="stat-value" id="usbCard">—</div><div class="stat-hint">Present USB-class devices</div></article>
+  </div>
+
+  <div class="content-grid">
+    <article class="panel">
+      <div class="panel-head"><h2>Performance snapshot</h2><span class="muted">Windows performance counters</span></div>
+      <div class="performance">
+        <div class="gauge" id="cpuGauge"><div class="gauge-inner"><strong id="cpuLoad">—</strong><span>CPU LOAD</span></div></div>
+        <div class="metric-list">
+          <div class="metric"><span>Memory utilization</span><strong id="ramPercent">—</strong></div><div class="track"><div class="fill" id="ramBar"></div></div>
+          <div class="metric"><span>Available memory</span><strong id="ramFree">—</strong></div>
+          <div class="metric"><span>Logical processors</span><strong id="threads">—</strong></div>
+          <div class="small-note">CPU load is sampled over approximately one second during each scan. It is not a temperature or benchmark result.</div>
+        </div>
+      </div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>System identity</h2><span class="muted">Host details</span></div>
+      <div id="identity"></div>
+    </article>
+  </div>
+
+  <div class="content-grid">
+    <article class="panel">
+      <div class="panel-head"><h2>Storage snapshot</h2><span class="muted">Capacity and free space</span></div>
+      <div class="storage-grid" id="storagePreview"><div class="empty">Run a scan to load storage.</div></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><h2>Usage history</h2><span class="muted">Samples from this session</span></div>
+      <canvas class="chart" id="historyChart" aria-label="CPU and memory utilization history"></canvas>
+      <div class="chart-legend"><span><i class="dot"></i>CPU</span><span><i class="dot ram"></i>Memory</span></div>
+    </article>
+  </div>
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Scan diagnostics</h2><span class="muted" id="scanTime">No scan yet</span></div><div id="scanErrors"><div class="muted">No diagnostic messages.</div></div></div>
+</section>
+
+<section class="page" id="page-processor">
+  <div class="content-grid">
+    <article class="panel"><div class="panel-head"><h2>Processor details</h2><span class="pill neutral">Windows inventory</span></div><div id="cpuDetails"><div class="empty">Run a scan to load processor details.</div></div></article>
+    <article class="panel"><div class="panel-head"><h2>Memory details</h2><span class="pill neutral">OS-visible memory</span></div><div id="memoryDetails"><div class="empty">Run a scan to load memory details.</div></div></article>
+  </div>
+  <div class="notice">Memory values are reported by Windows. They may differ slightly from the physical RAM module capacity because of hardware reservations and system configuration.</div>
+</section>
+
+<section class="page" id="page-storage">
+  <article class="panel"><div class="panel-head"><h2>Logical volumes</h2><span class="muted">Local fixed drives</span></div><div class="storage-grid" id="allStorage"><div class="empty">Run a scan to load volumes.</div></div></article>
+  <article class="panel" style="margin-top:16px"><div class="panel-head"><h2>Physical disks</h2><span class="muted">Windows device inventory</span></div><div class="table-wrap"><table><thead><tr><th>MODEL</th><th>INTERFACE</th><th>MEDIA TYPE</th><th>CAPACITY</th><th>WINDOWS STATUS</th></tr></thead><tbody id="physicalTable"><tr><td colspan="5">No scan data.</td></tr></tbody></table></div><div class="small-note">A Windows status value is an inventory field, not a physical-health certification or a complete SMART diagnostic.</div></article>
+</section>
+
+<section class="page" id="page-usb">
+  <article class="panel">
+    <div class="panel-head"><div><h2>USB device explorer</h2><span class="muted" id="usbCount">No scan data</span></div><input class="search" id="usbSearch" type="search" placeholder="Filter USB devices…" aria-label="Filter USB devices"></div>
+    <div class="table-wrap"><table><thead><tr><th>DEVICE</th><th>MANUFACTURER</th><th>STATUS</th><th>DEVICE INSTANCE ID</th></tr></thead><tbody id="usbTable"><tr><td colspan="4">Run a scan to load USB devices.</td></tr></tbody></table></div>
+    <div class="small-note">This Windows USB-class inventory may include internal hubs and controllers, not only external accessories.</div>
+  </article>
+</section>
+
+<section class="page" id="page-gpu">
+  <article class="panel"><div class="panel-head"><h2>Graphics adapters</h2><span class="muted">Windows device inventory</span></div><div id="gpuList"><div class="empty">Run a scan to load graphics adapters.</div></div>
+  <div class="small-note">Adapter memory and device status are shown only when Windows reports them. They do not indicate GPU temperature, real-time utilization, or physical health.</div></article>
+</section>
+
+<section class="page" id="page-reports">
+  <article class="panel">
+    <div class="panel-head"><h2>Export system report</h2><span class="pill neutral">JSON</span></div>
+    <p class="muted">Export the latest successful hardware scan as a JSON file for your research log.</p>
+    <div class="report-actions"><button class="btn" id="export">⇩ &nbsp; Export latest report</button><button class="btn secondary" id="rescanReport">↻ &nbsp; Scan before export</button></div>
+    <div class="info-row" style="margin-top:20px"><span>Last successful scan</span><strong id="reportTime">Not scanned yet</strong></div>
+    <div class="info-row"><span>Report format</span><strong>JSON / UTF-8</strong></div>
+    <div class="info-row"><span>Data source</span><strong>Windows PowerShell + CIM</strong></div>
+  </article>
+  <div class="notice">Reports contain system inventory information, including computer name and device instance IDs. Review the file before sharing it publicly.</div>
+</section>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+let latest = null;
+const cpuHistory = [], ramHistory = [];
+const $ = id => document.getElementById(id);
+const pageInfo = {
+  overview:["OVERVIEW","Hardware overview","Your system, clearly understood."],
+  processor:["PROCESSOR & MEMORY","Processor & Memory","Processor topology and OS-visible memory."],
+  storage:["STORAGE","Storage","Logical volumes and physical disk inventory."],
+  usb:["USB EXPLORER","USB Explorer","Present USB-class devices reported by Windows."],
+  gpu:["GRAPHICS","Graphics","Graphics adapter inventory and driver details."],
+  reports:["REPORTS","Reports","Export a timestamped snapshot of your hardware."]
+};
+function val(v, fallback="Unavailable") {
+  return v === null || v === undefined || v === "" ? fallback : String(v);
+}
+function numeric(v) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+function fmt(v, digits=1) {
+  const n = numeric(v);
+  return n === null ? "Unavailable" : n.toFixed(digits);
+}
+function setText(id, value) { $(id).textContent = value; }
+function addRow(parent, label, value) {
+  const row = document.createElement("div"); row.className = "info-row";
+  const key = document.createElement("span"); key.textContent = label;
+  const valNode = document.createElement("strong"); valNode.textContent = val(value);
+  row.append(key, valNode); parent.append(row);
+}
+function emptyCell(tbody, cols, message) {
+  const tr = document.createElement("tr"), td = document.createElement("td");
+  td.colSpan = cols; td.textContent = message; tr.append(td); tbody.replaceChildren(tr);
+}
+function makePill(text, neutral=false) {
+  const el = document.createElement("span"); el.className = neutral ? "pill neutral" : "pill";
+  el.textContent = val(text); return el;
+}
+function makeDriveCard(d) {
+  const card = document.createElement("div"); card.className = "drive";
+  const head = document.createElement("div"); head.className = "drive-head";
+  const name = document.createElement("span");
+  name.textContent = `${val(d.DeviceID,"Volume")} ${val(d.VolumeName,"")}`.trim();
+  const size = numeric(d.SizeGB), free = numeric(d.FreeGB);
+  const used = size !== null && free !== null ? Math.max(0, size-free) : null;
+  const pct = size !== null && size > 0 && used !== null ? Math.min(100, used/size*100) : null;
+  const percent = document.createElement("span"); percent.style.color = "var(--cyan)";
+  percent.textContent = pct === null ? "—" : `${pct.toFixed(0)}% used`;
+  head.append(name, percent);
+  const details = document.createElement("p");
+  details.textContent = size === null || free === null
+    ? `Capacity: ${fmt(d.SizeGB)} GB · Free: ${fmt(d.FreeGB)} GB`
+    : `${used.toFixed(1)} GB used · ${free.toFixed(1)} GB free of ${size.toFixed(1)} GB`;
+  const track = document.createElement("div"); track.className = "track";
+  const fill = document.createElement("div"); fill.className = "fill";
+  if (pct !== null) fill.style.width = `${pct}%`;
+  track.append(fill);
+  const fs = document.createElement("p"); fs.textContent = val(d.FileSystem, "File system unavailable");
+  card.append(head, details, track, fs); return card;
+}
+function drawHistory() {
+  const canvas = $("historyChart"), rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.floor(rect.width*ratio));
+  canvas.height = Math.max(1, Math.floor(rect.height*ratio));
+  const ctx = canvas.getContext("2d"); ctx.scale(ratio, ratio);
+  const w = rect.width, h = rect.height, pad = 8;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle = "rgba(120,150,180,.17)"; ctx.lineWidth = 1;
+  for (let i=0;i<5;i++){const y=pad+(h-2*pad)*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();}
+  function line(data, color) {
+    const valid = data.map((v,i)=>({v,i})).filter(x=>x.v!==null);
+    if (!valid.length) return;
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
+    valid.forEach((p,j)=>{const x=pad+(w-2*pad)*(data.length<=1?1:p.i/(Math.max(1,data.length-1)));const y=h-pad-(h-2*pad)*p.v/100;if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+    ctx.stroke();
+  }
+  line(cpuHistory,"#42d9ee"); line(ramHistory,"#b39aff");
+}
+function renderErrors(errors={}) {
+  const host = $("scanErrors"); host.replaceChildren();
+  const entries = Object.entries(errors || {}).filter(([,message])=>message);
+  if (!entries.length) { const note=document.createElement("div");note.className="muted";note.textContent="No category-level errors reported.";host.append(note);return; }
+  const list=document.createElement("div");list.className="error-list";
+  entries.forEach(([key,message])=>{const item=document.createElement("div");item.className="error-item";item.textContent=`${key}: ${message}`;list.append(item);});
+  host.append(list);
+}
+function render(data) {
+  latest = data;
+  const cpu = data.cpu || {}, mem = data.memory || {};
+  const disks = Array.isArray(data.disks) ? data.disks : [];
+  const usb = Array.isArray(data.usb_devices) ? data.usb_devices : [];
+  const gpu = Array.isArray(data.gpu) ? data.gpu : [];
+  const physical = Array.isArray(data.physical_disks) ? data.physical_disks : [];
+  const total = numeric(mem.total_gb), free = numeric(mem.available_gb);
+  const used = total !== null && free !== null ? Math.max(0,total-free) : null;
+  const ramPct = total !== null && total > 0 && used !== null ? Math.max(0,Math.min(100,used/total*100)) : null;
+  const load = numeric(cpu.LoadPercentage);
+
+  setText("computerName",val(data.computer));
+  setText("cpuCard",cpu.Name ? cpu.Name : "Unavailable");
+  setText("cpuHint",`${val(cpu.NumberOfCores)} cores · ${val(cpu.NumberOfLogicalProcessors)} threads`);
+  setText("ramCard",used === null ? "Unavailable" : `${used.toFixed(1)} GB`);
+  setText("ramHint",total === null ? "Total memory unavailable" : `of ${total.toFixed(1)} GB visible`);
+  setText("diskCard",String(disks.length)); setText("usbCard",String(usb.length));
+  setText("cpuLoad",load === null ? "N/A" : `${load.toFixed(1)}%`);
+  $("cpuGauge").style.setProperty("--pct",`${load === null ? 0 : load}%`);
+  setText("ramPercent",ramPct === null ? "Unavailable" : `${ramPct.toFixed(1)}%`);
+  $("ramBar").style.width = ramPct === null ? "0%" : `${ramPct}%`;
+  setText("ramFree",free === null ? "Unavailable" : `${free.toFixed(1)} GB`);
+  setText("threads",val(cpu.NumberOfLogicalProcessors));
+
+  const identity=$("identity");identity.replaceChildren();
+  addRow(identity,"Computer",data.computer);addRow(identity,"Operating system",data.windows);
+  addRow(identity,"Processor",cpu.Name);addRow(identity,"Scan time",data.collected_at);
+
+  const preview=$("storagePreview"),all=$("allStorage");
+  preview.replaceChildren();all.replaceChildren();
+  if (!disks.length) {
+    const a=document.createElement("div");a.className="empty";a.textContent="No local fixed volumes returned.";preview.append(a);
+    const b=a.cloneNode(true);all.append(b);
+  } else {disks.forEach(d=>{preview.append(makeDriveCard(d));all.append(makeDriveCard(d));});}
+
+  const cpuDetails=$("cpuDetails");cpuDetails.replaceChildren();
+  addRow(cpuDetails,"Processor name",cpu.Name);
+  addRow(cpuDetails,"Physical cores",cpu.NumberOfCores);
+  addRow(cpuDetails,"Logical processors",cpu.NumberOfLogicalProcessors);
+  addRow(cpuDetails,"Sampled CPU load",load === null ? null : `${load.toFixed(1)}%`);
+
+  const memoryDetails=$("memoryDetails");memoryDetails.replaceChildren();
+  addRow(memoryDetails,"OS-visible total memory",total === null ? null : `${total.toFixed(2)} GB`);
+  addRow(memoryDetails,"Available memory",free === null ? null : `${free.toFixed(2)} GB`);
+  addRow(memoryDetails,"Estimated in-use memory",used === null ? null : `${used.toFixed(2)} GB`);
+  addRow(memoryDetails,"Estimated utilization",ramPct === null ? null : `${ramPct.toFixed(1)}%`);
+
+  const physicalBody=$("physicalTable");physicalBody.replaceChildren();
+  if(!physical.length) emptyCell(physicalBody,5,"No physical disk details returned.");
+  physical.forEach(d=>{
+    const tr=document.createElement("tr");
+    [d.Model,d.InterfaceType,d.MediaType].forEach(v=>{const td=document.createElement("td");td.textContent=val(v);tr.append(td);});
+    const cap=document.createElement("td"),bytes=numeric(d.SizeBytes);
+    cap.textContent=bytes===null?"Unavailable":`${(bytes/1e9).toFixed(1)} GB`;tr.append(cap);
+    const status=document.createElement("td");status.append(makePill(d.Status,true));tr.append(status);physicalBody.append(tr);
+  });
+
+  setText("usbCount",`${usb.length} entries`);
+  renderUsb(usb);
+  const gpuHost=$("gpuList");gpuHost.replaceChildren();
+  if(!gpu.length){const e=document.createElement("div");e.className="empty";e.textContent="No graphics adapters returned.";gpuHost.append(e);}
+  gpu.forEach(g=>{
+    const card=document.createElement("div");card.className="drive";card.style.marginBottom="12px";
+    const head=document.createElement("div");head.className="drive-head";head.textContent=val(g.Name,"Unnamed adapter");
+    const driver=document.createElement("p");driver.textContent=`Driver version: ${val(g.DriverVersion)}`;
+    const status=document.createElement("p");status.textContent=`Windows device status: ${val(g.Status)}`;
+    const bytes=numeric(g.AdapterRAMBytes),ram=document.createElement("p");
+    ram.textContent=`Adapter memory reported: ${bytes===null?"Unavailable":`${(bytes/1073741824).toFixed(2)} GB`}`;
+    card.append(head,driver,status,ram);gpuHost.append(card);
+  });
+
+  setText("reportTime",val(data.collected_at));
+  setText("scanTime",`Last scan: ${val(data.collected_at)}`);
+  renderErrors(data.errors);
+  cpuHistory.push(load);ramHistory.push(ramPct);
+  if(cpuHistory.length>30)cpuHistory.shift();if(ramHistory.length>30)ramHistory.shift();
+  drawHistory();
+}
+function renderUsb(devices) {
+  const query=$("usbSearch").value.trim().toLowerCase();
+  const filtered=devices.filter(d=>[d.FriendlyName,d.Manufacturer,d.Status,d.InstanceId].some(v=>String(v??"").toLowerCase().includes(query)));
+  const body=$("usbTable");body.replaceChildren();
+  if(!filtered.length){emptyCell(body,4,devices.length?"No USB devices match this filter.":"No present USB devices returned.");return;}
+  filtered.forEach(d=>{
+    const tr=document.createElement("tr");
+    [d.FriendlyName,d.Manufacturer].forEach(v=>{const td=document.createElement("td");td.textContent=val(v);tr.append(td);});
+    const status=document.createElement("td");status.append(makePill(d.Status,true));tr.append(status);
+    const id=document.createElement("td");id.textContent=val(d.InstanceId);tr.append(id);body.append(tr);
+  });
+}
+async function scan() {
+  const button=$("refresh");button.disabled=true;button.textContent="Scanning…";
+  setText("status","● SCANNING");$("status").classList.remove("error");
+  try {
+    const response=await fetch("/api/scan",{cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||`Scan failed (${response.status})`);
+    render(data);setText("status","● SYSTEM ONLINE");
+    toast("Hardware scan completed.");
+  } catch(error) {
+    setText("status","● CONNECTION ERROR");$("status").classList.add("error");
+    toast(error.message||"Unable to contact the local server.");
+  } finally {button.disabled=false;button.textContent="↻  Scan system";}
+}
+function toast(message) {
+  const node=$("toast");node.textContent=message;node.classList.add("visible");
+  clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove("visible"),3600);
+}
+function exportReport() {
+  if(!latest){toast("Run a successful scan before exporting.");return;}
+  const blob=new Blob([JSON.stringify(latest,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+  a.href=url;a.download=`MJ-Hardware-Research-Report-${stamp}.json`;
+  document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+  toast("JSON report exported.");
+}
+document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b===button));
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+  $("page-"+button.dataset.page).classList.add("show");
+  const info=pageInfo[button.dataset.page];setText("crumb",info[0]);setText("heading",info[1]);setText("subtitle",info[2]);
+  if(button.dataset.page==="overview")drawHistory();
+}));
+$("refresh").addEventListener("click",scan);
+$("export").addEventListener("click",exportReport);
+$("rescanReport").addEventListener("click",async()=>{await scan();if(latest)exportReport();});
+$("usbSearch").addEventListener("input",()=>renderUsb(Array.isArray(latest?.usb_devices)?latest.usb_devices:[]));
+window.addEventListener("resize",()=>{if($("page-overview").classList.contains("show"))drawHistory();});
+scan();
+</script>
+</body>
+</html>
